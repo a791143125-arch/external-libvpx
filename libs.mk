@@ -31,27 +31,27 @@ CLEAN-OBJS += $$(BUILD_PFX)$(1).h
 RTCD += $$(BUILD_PFX)$(1).h
 endef
 
-CODEC_SRCS-yes += CHANGELOG
-CODEC_SRCS-yes += libs.mk
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/CHANGELOG
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/libs.mk
 
 include $(SRC_PATH_BARE)/vpx/vpx_codec.mk
-CODEC_SRCS-yes += $(addprefix vpx/,$(call enabled,API_SRCS))
-CODEC_DOC_SRCS += $(addprefix vpx/,$(call enabled,API_DOC_SRCS))
+CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/vpx/,$(call enabled,API_SRCS))
+CODEC_DOC_SRCS += $(addprefix $(SRC_PATH_BARE)/vpx/,$(call enabled,API_DOC_SRCS))
 
 include $(SRC_PATH_BARE)/vpx_mem/vpx_mem.mk
-CODEC_SRCS-yes += $(addprefix vpx_mem/,$(call enabled,MEM_SRCS))
+CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/vpx_mem/,$(call enabled,MEM_SRCS))
 
 include $(SRC_PATH_BARE)/vpx_scale/vpx_scale.mk
-CODEC_SRCS-yes += $(addprefix vpx_scale/,$(call enabled,SCALE_SRCS))
+CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/vpx_scale/,$(call enabled,SCALE_SRCS))
 
 include $(SRC_PATH_BARE)/vpx_ports/vpx_ports.mk
-CODEC_SRCS-yes += $(addprefix vpx_ports/,$(call enabled,PORTS_SRCS))
+CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/vpx_ports/,$(call enabled,PORTS_SRCS))
 
 include $(SRC_PATH_BARE)/vpx_dsp/vpx_dsp.mk
-CODEC_SRCS-yes += $(addprefix vpx_dsp/,$(call enabled,DSP_SRCS))
+CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/vpx_dsp/,$(call enabled,DSP_SRCS))
 
 include $(SRC_PATH_BARE)/vpx_util/vpx_util.mk
-CODEC_SRCS-yes += $(addprefix vpx_util/,$(call enabled,UTIL_SRCS))
+CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/vpx_util/,$(call enabled,UTIL_SRCS))
 
 ifeq ($(CONFIG_VP8),yes)
   VP8_PREFIX=vp8/
@@ -60,8 +60,8 @@ endif
 
 ifeq ($(CONFIG_VP8_ENCODER),yes)
   include $(SRC_PATH_BARE)/$(VP8_PREFIX)vp8cx.mk
-  CODEC_SRCS-yes += $(addprefix $(VP8_PREFIX),$(call enabled,VP8_CX_SRCS))
-  CODEC_EXPORTS-yes += $(addprefix $(VP8_PREFIX),$(VP8_CX_EXPORTS))
+  CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP8_PREFIX),$(call enabled,VP8_CX_SRCS))
+  CODEC_EXPORTS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP8_PREFIX),$(VP8_CX_EXPORTS))
   INSTALL-LIBS-yes += include/vpx/vp8.h include/vpx/vp8cx.h
   INSTALL_MAPS += include/vpx/% $(SRC_PATH_BARE)/$(VP8_PREFIX)/%
   CODEC_DOC_SECTIONS += vp8 vp8_encoder
@@ -69,8 +69,8 @@ endif
 
 ifeq ($(CONFIG_VP8_DECODER),yes)
   include $(SRC_PATH_BARE)/$(VP8_PREFIX)vp8dx.mk
-  CODEC_SRCS-yes += $(addprefix $(VP8_PREFIX),$(call enabled,VP8_DX_SRCS))
-  CODEC_EXPORTS-yes += $(addprefix $(VP8_PREFIX),$(VP8_DX_EXPORTS))
+  CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP8_PREFIX),$(call enabled,VP8_DX_SRCS))
+  CODEC_EXPORTS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP8_PREFIX),$(VP8_DX_EXPORTS))
   INSTALL-LIBS-yes += include/vpx/vp8.h include/vpx/vp8dx.h
   INSTALL_MAPS += include/vpx/% $(SRC_PATH_BARE)/$(VP8_PREFIX)/%
   CODEC_DOC_SECTIONS += vp8 vp8_decoder
@@ -84,12 +84,12 @@ endif
 ifeq ($(CONFIG_VP9_ENCODER),yes)
   VP9_PREFIX=vp9/
   include $(SRC_PATH_BARE)/$(VP9_PREFIX)vp9cx.mk
-  CODEC_SRCS-yes += $(addprefix $(VP9_PREFIX),$(call enabled,VP9_CX_SRCS))
-  CODEC_EXPORTS-yes += $(addprefix $(VP9_PREFIX),$(VP9_CX_EXPORTS))
-  CODEC_SRCS-yes += $(VP9_PREFIX)vp9cx.mk vpx/vp8.h vpx/vp8cx.h
+  CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP9_PREFIX),$(call enabled,VP9_CX_SRCS))
+  CODEC_EXPORTS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP9_PREFIX),$(VP9_CX_EXPORTS))
+  CODEC_SRCS-yes += $(SRC_PATH_BARE)/$(VP9_PREFIX)vp9cx.mk $(SRC_PATH_BARE)/vpx/vp8.h $(SRC_PATH_BARE)/vpx/vp8cx.h
   INSTALL-LIBS-yes += include/vpx/vp8.h include/vpx/vp8cx.h
   INSTALL_MAPS += include/vpx/% $(SRC_PATH_BARE)/$(VP9_PREFIX)/%
-  CODEC_DOC_SRCS += vpx/vp8.h vpx/vp8cx.h
+  CODEC_DOC_SRCS += $(SRC_PATH_BARE)/vpx/vp8.h $(SRC_PATH_BARE)/vpx/vp8cx.h
   CODEC_DOC_SECTIONS += vp9 vp9_encoder
 
   RC_RTC_SRCS := $(addprefix $(VP9_PREFIX),$(call enabled,VP9_CX_SRCS))
@@ -103,9 +103,9 @@ endif
 ifeq ($(CONFIG_VP9_DECODER),yes)
   VP9_PREFIX=vp9/
   include $(SRC_PATH_BARE)/$(VP9_PREFIX)vp9dx.mk
-  CODEC_SRCS-yes += $(addprefix $(VP9_PREFIX),$(call enabled,VP9_DX_SRCS))
-  CODEC_EXPORTS-yes += $(addprefix $(VP9_PREFIX),$(VP9_DX_EXPORTS))
-  CODEC_SRCS-yes += $(VP9_PREFIX)vp9dx.mk vpx/vp8.h vpx/vp8dx.h
+  CODEC_SRCS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP9_PREFIX),$(call enabled,VP9_DX_SRCS))
+  CODEC_EXPORTS-yes += $(addprefix $(SRC_PATH_BARE)/$(VP9_PREFIX),$(VP9_DX_EXPORTS))
+  CODEC_SRCS-yes += $(SRC_PATH_BARE)/$(VP9_PREFIX)vp9dx.mk $(SRC_PATH_BARE)/vpx/vp8.h $(SRC_PATH_BARE)/vpx/vp8dx.h
   INSTALL-LIBS-yes += include/vpx/vp8.h include/vpx/vp8dx.h
   INSTALL_MAPS += include/vpx/% $(SRC_PATH_BARE)/$(VP9_PREFIX)/%
   CODEC_DOC_SRCS += vpx/vp8.h vpx/vp8dx.h
@@ -139,21 +139,21 @@ INSTALL_MAPS += $(foreach p,$(VS_PLATFORMS),$(LIBSUBDIR)/$(p)/%  $(p)/Release/%)
 INSTALL_MAPS += $(foreach p,$(VS_PLATFORMS),$(LIBSUBDIR)/$(p)/%  $(p)/Debug/%)
 endif
 
-CODEC_SRCS-yes += build/make/version.sh
-CODEC_SRCS-yes += build/make/rtcd.pl
-CODEC_SRCS-yes += vpx_ports/emmintrin_compat.h
-CODEC_SRCS-yes += vpx_ports/mem_ops.h
-CODEC_SRCS-yes += vpx_ports/mem_ops_aligned.h
-CODEC_SRCS-yes += vpx_ports/vpx_once.h
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/build/make/version.sh
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/build/make/rtcd.pl
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/vpx_ports/emmintrin_compat.h
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/vpx_ports/mem_ops.h
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/vpx_ports/mem_ops_aligned.h
+CODEC_SRCS-yes += $(SRC_PATH_BARE)/vpx_ports/vpx_once.h
 CODEC_SRCS-yes += $(BUILD_PFX)vpx_config.c
 INSTALL-SRCS-no += $(BUILD_PFX)vpx_config.c
 ifeq ($(VPX_ARCH_X86)$(VPX_ARCH_X86_64),yes)
 INSTALL-SRCS-$(CONFIG_CODEC_SRCS) += third_party/x86inc/x86inc.asm
 INSTALL-SRCS-$(CONFIG_CODEC_SRCS) += vpx_dsp/x86/bitdepth_conversion_sse2.asm
 endif
-CODEC_EXPORTS-yes += vpx/exports_com
-CODEC_EXPORTS-$(CONFIG_ENCODERS) += vpx/exports_enc
-CODEC_EXPORTS-$(CONFIG_DECODERS) += vpx/exports_dec
+CODEC_EXPORTS-yes += $(SRC_PATH_BARE)/vpx/exports_com
+CODEC_EXPORTS-$(CONFIG_ENCODERS) += $(SRC_PATH_BARE)/vpx/exports_enc
+CODEC_EXPORTS-$(CONFIG_DECODERS) += $(SRC_PATH_BARE)/vpx/exports_dec
 
 INSTALL-LIBS-yes += include/vpx/vpx_codec.h
 INSTALL-LIBS-yes += include/vpx/vpx_frame_buffer.h
