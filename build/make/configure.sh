@@ -1015,7 +1015,7 @@ process_common_toolchain() {
          CXX=${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}${_ANDROID_NDK_API_INT}-clang++
 
          if [ -x ${TOOLCHAIN_PATH}ar ]; then 
-           echo "ar, ld, as, strip and nm seems to have the same toolchain path than clang"
+           echo "ar, as, strip and nm seems to have the same toolchain path than clang"
          else
            echo "Couldn't find ar at ${TOOLCHAIN_PATH}ar, using ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-ar instead and same for ld, as, strip and nm"
            TOOLCHAIN_PATH=${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-
@@ -1026,6 +1026,12 @@ process_common_toolchain() {
          AS=${TOOLCHAIN_PATH}as
          STRIP=${TOOLCHAIN_PATH}strip
          NM=${TOOLCHAIN_PATH}nm
+         if [ -x ${TOOLCHAIN_PATH}ld ]; then 
+           echo "ld seems to have the same toolchain path than clang"
+         else
+           LD=${COMPILER_LOCATION%/*}/ld
+           echo "ld seems to have a different path than other tools: ${LD}"
+         fi
        else
          echo "Using gcc at ${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-gcc"
          TOOLCHAIN_PATH=${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-
