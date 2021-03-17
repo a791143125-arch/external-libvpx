@@ -653,6 +653,10 @@ process_common_cmdline() {
       --help|-h)
         show_help
         ;;
+      --sdk-path=*)
+        [ -d "${optval}" ] || die "Not a directory: ${optval}"
+        sdk_path="${optval}"
+        ;;
       --android_ndk_api=*)
         _ANDROID_NDK_API_STRING=${optval}
         _ANDROID_NDK_API_INT=$(echo "${_ANDROID_NDK_API_STRING}" | tr -dc '0-9')
