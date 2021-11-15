@@ -943,6 +943,7 @@ process_common_toolchain() {
       ;;
   esac
   
+  USE_LLVM="NO"
   
 # Configure Android toolchain
    case ${tgt_os} in
@@ -978,27 +979,27 @@ process_common_toolchain() {
        ANDROID_TEMP_TOOLCHAIN_PREFIX=${ANDROID_TOOLCHAIN_PREFIX}
 
        if [ -z "${COMPILER_LOCATION}" ]; then
-         echo "gcc not found as ${ANDROID_TOOLCHAIN_PREFIX}-gcc"
+         echo "[VPX][BC] gcc not found as ${ANDROID_TOOLCHAIN_PREFIX}-gcc"
          COMPILER_LOCATION=`find "${SDK_PATH}" \
                             -name "${ANDROID_TOOLCHAIN_ALT_PREFIX}-gcc*" -print -quit`
        else
-         echo "gcc found as ${ANDROID_TOOLCHAIN_PREFIX}-gcc"
+         echo "[VPX][BC] gcc found as ${ANDROID_TOOLCHAIN_PREFIX}-gcc"
          FOUND=1
        fi
 
        if [ -z "${COMPILER_LOCATION}" ]; then
-         echo "gcc not found as ${ANDROID_TOOLCHAIN_ALT_PREFIX}-gcc"
+         echo "[VPX][BC] gcc not found as ${ANDROID_TOOLCHAIN_ALT_PREFIX}-gcc"
          COMPILER_LOCATION=`find "${SDK_PATH}/toolchains/llvm/prebuilt/" \
                             -name "${ANDROID_TOOLCHAIN_PREFIX}${_ANDROID_NDK_API_INT}-clang*" -print -quit`
          USE_GCC="NO"
        elif [ ${FOUND} -eq 0 ]; then
-         echo "gcc found as ${ANDROID_TOOLCHAIN_ALT_PREFIX}-gcc"
+         echo "[VPX][BC] gcc found as ${ANDROID_TOOLCHAIN_ALT_PREFIX}-gcc"
          ANDROID_TEMP_TOOLCHAIN_PREFIX=${ANDROID_TOOLCHAIN_ALT_PREFIX}
          FOUND=1
        fi
 
        if [ -z "${COMPILER_LOCATION}" ]; then
-         echo "clang not found as ${ANDROID_TOOLCHAIN_PREFIX}${_ANDROID_NDK_API_INT}-clang"
+         echo "[VPX][BC] clang not found as ${ANDROID_TOOLCHAIN_PREFIX}${_ANDROID_NDK_API_INT}-clang"
          COMPILER_LOCATION=`find "${SDK_PATH}/toolchains/llvm/prebuilt/" \
                             -name "${ANDROID_TOOLCHAIN_ALT_PREFIX}${_ANDROID_NDK_API_INT}-clang*" -print -quit`
          ANDROID_TEMP_TOOLCHAIN_PREFIX=${ANDROID_TOOLCHAIN_ALT_PREFIX}
@@ -1009,35 +1010,59 @@ process_common_toolchain() {
        fi
 
        if [ -z "${COMPILER_LOCATION}" ]; then
-         echo "clang not found as ${ANDROID_TOOLCHAIN_ALT_PREFIX}${_ANDROID_NDK_API_INT}-clang"
+         echo "[VPX][BC] clang not found as ${ANDROID_TOOLCHAIN_ALT_PREFIX}${_ANDROID_NDK_API_INT}-clang"
        fi
 
        if [ "${USE_GCC}" = "NO" ]; then
-         echo "Using clang at ${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-clang"
+         echo "[VPX][BC] Using clang at ${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-clang"
          TOOLCHAIN_PATH=${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-
          CC=${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}${_ANDROID_NDK_API_INT}-clang
          CXX=${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}${_ANDROID_NDK_API_INT}-clang++
 
          if [ -x ${TOOLCHAIN_PATH}ar ]; then 
-           echo "ar, as, strip and nm seems to have the same toolchain path than clang"
+           echo "[VPX][BC] ar, as, strip and nm seems to have the same toolchain path than clang"
          else
-           echo "Couldn't find ar at ${TOOLCHAIN_PATH}ar, using ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-ar instead and same for ld, as, strip and nm"
+           echo "[VPX][BC] Couldn't find ar at ${TOOLCHAIN_PATH}ar, using ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-ar instead and same for ld, as, strip and nm"
            TOOLCHAIN_PATH=${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-
            ANDROID_TEMP_TOOLCHAIN_PREFIX=${ANDROID_TOOLCHAIN_PREFIX}
+
+           if [ -x ${TOOLCHAIN_PATH}ar ]; then 
+             echo "[VPX][BC] ar, as, strip and nm seems to use ANDROID_TOOLCHAIN_PREFIX"
+           else
+             echo "[VPX][BC] Couldn't find ar at ${TOOLCHAIN_PATH}ar, using ${COMPILER_LOCATION%/*}/llvm-ar instead and same for ld, strip and nm"
+             TOOLCHAIN_PATH=${COMPILER_LOCATION%/*}/llvm-
+             ANDROID_TEMP_TOOLCHAIN_PREFIX=llvm
+             USE_LLVM="YES"
+           fi
          fi
          AR=${TOOLCHAIN_PATH}ar
          LD=${TOOLCHAIN_PATH}ld
          AS=${TOOLCHAIN_PATH}as
          STRIP=${TOOLCHAIN_PATH}strip
          NM=${TOOLCHAIN_PATH}nm
-         if [ -x ${TOOLCHAIN_PATH}ld ]; then 
-           echo "ld seems to have the same toolchain path than clang"
+
+         # Changes required for building with NDK r23b...
+         if [ "${USE_LLVM}" = "YES" ]; then
+           if [ -x ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as ]; then 
+             AS=${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as
+           else
+             echo "[VPX][BC] ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as, in case of x86 build with NDK 23 needs to be i686-linux-android instead of x86-linux-android-as"
+             AS=${COMPILER_LOCATION%/*}/i686-linux-android-as
+           fi
+           echo "[VPX][BC] Using as: ${AS}"
+
+           LD=${COMPILER_LOCATION%/*}/ld.lld
+           echo "[VPX][BC] Using ld.lld instead of ld: ${LD}"
          else
-           LD=${COMPILER_LOCATION%/*}/ld
-           echo "ld seems to have a different path than other tools: ${LD}"
+           if [ -x ${TOOLCHAIN_PATH}ld ]; then 
+            echo "[VPX][BC] ld seems to have the same toolchain path than clang"
+           else
+            LD=${COMPILER_LOCATION%/*}/ld
+            echo "[VPX][BC] ld seems to have a different path than other tools: ${LD}"
+           fi
          fi
        else
-         echo "Using gcc at ${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-gcc"
+         echo "[VPX][BC] Using gcc at ${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-gcc"
          TOOLCHAIN_PATH=${COMPILER_LOCATION%/*}/${ANDROID_TEMP_TOOLCHAIN_PREFIX}-
          CC=${TOOLCHAIN_PATH%}gcc
          CXX=${TOOLCHAIN_PATH}g++
@@ -1465,8 +1490,14 @@ EOF
 EOF
       case ${tgt_cc} in
         gcc*)
-          add_cflags -m${bits}
-          add_ldflags -m${bits}
+          # NDK r23b needs the following to not be called for x86 and X_-_64 targets
+          if [ "${USE_LLVM}" = "YES" ]; then
+            echo "[VPX][BC] NDK r23b detected, don't set -m${bits} C & LD flag"
+          else
+            echo "[VPX][BC] NDK < 23 detected"
+            add_cflags -m${bits}
+            add_ldflags -m${bits}
+          fi
           ;;
       esac
 
