@@ -1041,13 +1041,15 @@ process_common_toolchain() {
          STRIP=${TOOLCHAIN_PATH}strip
          NM=${TOOLCHAIN_PATH}nm
 
-         # Changes required for building with NDK r23b...
+         # Changes required for building with NDK r23b but not r25...
          if [ "${USE_LLVM}" = "YES" ]; then
            if [ -x ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as ]; then 
              AS=${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as
            else
-             echo "[VPX][BC] ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as, in case of x86 build with NDK 23 needs to be i686-linux-android instead of x86-linux-android-as"
-             AS=${COMPILER_LOCATION%/*}/i686-linux-android-as
+             if [ -x ${COMPILER_LOCATION%/*}/i686-linux-android-as ]; then 
+               AS=${COMPILER_LOCATION%/*}/i686-linux-android-as
+               echo "[VPX][BC] ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as, in case of x86 build with NDK 23 needs to be i686-linux-android instead of x86-linux-android-as"
+             fi
            fi
            echo "[VPX][BC] Using as: ${AS}"
 
@@ -1132,8 +1134,18 @@ process_common_toolchain() {
           ;;
         armv7|armv7s)
           soft_enable neon
-          # Only enable neon_asm when neon is also enabled.
-          enabled neon && soft_enable neon_asm
+          if [ -f ${SDK_PATH}/source.properties ]; then
+             ndk_version=`cat ${SDK_PATH}/source.properties | tr -dc '0-9' | cut -c1-2`
+             echo "NDK version is ${ndk_version}"
+             if [ -n ${ndk_version} ] && [ ${ndk_version} -ge 25 ]; then
+                echo "[VPX][BC] NDK r25 detected, disable neon_asm"
+                soft disable neon_asm
+             else 
+                # Only enable neon_asm when neon is also enabled.
+                enabled neon && soft_enable neon_asm
+             fi
+          fi
+
           # If someone tries to force it through, die.
           if disabled neon && enabled neon_asm; then
             die "Disabling neon while keeping neon-asm is not supported"
@@ -1158,7 +1170,7 @@ process_common_toolchain() {
 #endif
 EOF
             fi
-            check_add_cflags  -march=armv7-a -mfloat-abi=${float_abi}
+            check_add_cflags -march=armv7-a -mfloat-abi=${float_abi}
             check_add_asflags -march=armv7-a -mfloat-abi=${float_abi}
 
             if enabled neon || enabled neon_asm; then
