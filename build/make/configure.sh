@@ -1074,15 +1074,13 @@ process_common_toolchain() {
          STRIP=${TOOLCHAIN_PATH}strip
          NM=${TOOLCHAIN_PATH}nm
 
-         # Changes required for building with NDK r23b but not r25...
+         # Changes required for building with NDK r23b...
          if [ "${USE_LLVM}" = "YES" ]; then
            if [ -x ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as ]; then 
              AS=${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as
            else
-             if [ -x ${COMPILER_LOCATION%/*}/i686-linux-android-as ]; then 
-               AS=${COMPILER_LOCATION%/*}/i686-linux-android-as
-               echo "[VPX][BC] ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as, in case of x86 build with NDK 23 needs to be i686-linux-android instead of x86-linux-android-as"
-             fi
+             echo "[VPX][BC] ${COMPILER_LOCATION%/*}/${ANDROID_TOOLCHAIN_PREFIX}-as, in case of x86 build with NDK 23 needs to be i686-linux-android instead of x86-linux-android-as"
+             AS=${COMPILER_LOCATION%/*}/i686-linux-android-as
            fi
            echo "[VPX][BC] Using as: ${AS}"
 
@@ -1166,14 +1164,9 @@ process_common_toolchain() {
           soft_enable neon
           ;;
         armv7|armv7s)
-          if [ "${USE_LLVM}" = "YES" ]; then
-            echo "[VPX][BC] NDK r23b detected, don't set enable soft neon"
-          else
-            soft_enable neon
-            # Only enable neon_asm when neon is also enabled.
-            enabled neon && soft_enable neon_asm
-          fi
-
+          soft_enable neon
+          # Only enable neon_asm when neon is also enabled.
+          enabled neon && soft_enable neon_asm
           # If someone tries to force it through, die.
           if disabled neon && enabled neon_asm; then
             die "Disabling neon while keeping neon-asm is not supported"
