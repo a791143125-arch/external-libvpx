@@ -99,6 +99,16 @@ EOF
 # alphabetically by architecture, generic-gnu last.
 all_platforms="${all_platforms} arm64-android-gcc"
 all_platforms="${all_platforms} arm64-darwin-gcc"
+all_platforms="${all_platforms} arm64-darwin10-gcc"
+all_platforms="${all_platforms} arm64-darwin11-gcc"
+all_platforms="${all_platforms} arm64-darwin12-gcc"
+all_platforms="${all_platforms} arm64-darwin13-gcc"
+all_platforms="${all_platforms} arm64-darwin14-gcc"
+all_platforms="${all_platforms} arm64-darwin15-gcc"
+all_platforms="${all_platforms} arm64-darwin16-gcc"
+all_platforms="${all_platforms} arm64-darwin17-gcc"
+all_platforms="${all_platforms} arm64-darwin18-gcc"
+all_platforms="${all_platforms} arm64-darwin19-gcc"
 all_platforms="${all_platforms} arm64-darwin20-gcc"
 all_platforms="${all_platforms} arm64-darwin21-gcc"
 all_platforms="${all_platforms} arm64-darwin22-gcc"
@@ -804,7 +814,7 @@ EOF
         ;;
     esac
     # libwebm needs to be linked with C++ standard library
-    enabled webm_io && LD=${CXX}
+    enabled webm_io #&& LD=${CXX}
 
     # append any user defined extra cflags
     if [ -n "${extra_cflags}" ] ; then
